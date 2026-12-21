@@ -43,7 +43,7 @@ export const ROOMS: Record<string, Room> = {
   '1,0': {
     name: 'Dust Attic',
     signs: { '12,3': 'attic' },
-    glitches: [{ y: 6, from: 5, to: 11 }],
+    glitches: [{ y: 3, from: 4, to: 10 }],
     tiles: [
       '################',
       '#..D.........G.#',

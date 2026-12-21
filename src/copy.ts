@@ -28,6 +28,7 @@ export const SAY = {
   nothing: 'You press A meaningfully. Nothing happens.',
   blank: 'The sign is blank. Budget cuts.',
   secret: 'SECRET FOUND. Your classmates will never believe you.',
+  secretAgain: 'ANOTHER SECRET. You have become insufferable.',
   zapped: 'Static got you. Back to the door. Have you tried blowing on yourself?',
 };
 
@@ -38,7 +39,7 @@ export const SIGNS: Record<string, string> = {
   manualLie: 'MANUAL, p.9, same pencil: “there is a warp whistle behind the fridge.” There is no fridge.', // IN-JOKE
   attic: 'This attic was last cleaned in a previous console generation.',
   page47: 'PAGE 47. The strategy guide said “see page 47”. You did. There is nothing else on it.',
-  bin: 'BARGAIN BIN: everything $1. Two save blocks, two plates, two floors that will not survive you. RESET is your friend.',
+  bin: 'BARGAIN BIN: everything $1. Two save blocks, two plates, two floors that will not survive you. You will need to keep something through a RESET. Come back when you know how.',
   closet: 'Ancient wisdom: HOLD RESET while turning it OFF, or lose everything. Nobody has ever checked.',
   password: 'PASSWORD: SOCK-HAM-7. It does not do anything. Write it down anyway.', // IN-JOKE
   oldman: 'It’s dangerous to go alone! I’d come, but I have a thing.',

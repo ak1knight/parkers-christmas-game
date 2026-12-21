@@ -1,6 +1,6 @@
 // Plays the whole game through the real rules, and checks every lock holds until it should open.
 // Run with `npm test`.
-import { act, canSkip, load, move, newSave, repair, skipPuzzle, resetRoom, tickGlitches, tileAt, type Dir, type State } from '../src/game';
+import { act, canSkip, load, move, newSave, platesCovered, repair, skipPuzzle, resetRoom, tickGlitches, tileAt, type Dir, type State } from '../src/game';
 import { ROOMS } from '../src/rooms';
 import { LOCKED } from '../src/copy';
 
@@ -124,8 +124,8 @@ solve('Rental Shelf', (t) => t.items.includes('cart'));
 resetRoom(s);
 
 go('1,1', 3, 8);
-use('down');
-check(s.fixed.includes('1,1:3,8'), 'switch is loaded');
+act(s);
+check(s.fixed.includes('1,1:3,8'), 'switch is loaded by pressing A while standing on it');
 go('1,2', 8, 5);
 check(s.items.includes('reset'), 'got Hold Reset');
 
@@ -156,6 +156,7 @@ use('right');
 northBlock();
 check(s.latched.includes('2,1'), 'both plates covered opens the bin for good');
 resetRoom(s);
+check(platesCovered(s), 'a solved room keeps its blocks on the plates');
 
 go('3,1', 2, 5);
 check(!can('3,0', 7, 9), 'the way to the finale is shut until the vault is solved');

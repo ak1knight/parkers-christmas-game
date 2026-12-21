@@ -83,6 +83,7 @@ const key = (room: string, x: number, y: number) => `${room}:${x},${y}`;
 function startingBlocks(s: State): Point[] {
   const blocks: Point[] = [];
   ROOMS[s.room].tiles.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'O') blocks.push({ x, y }); }));
+  if (s.latched.includes(s.room)) return findAll(s, 'P').slice(0, blocks.length);
   if (s.held?.room === s.room) blocks[s.held.index] = { x: s.held.x, y: s.held.y };
   return blocks;
 }
@@ -195,7 +196,7 @@ export function move(s: State, dir: Dir): Event[] {
     events.push({ type: 'sfx', name: 'item' }, { type: 'item', item: 'lint' });
   } else if (here === 'X') {
     s.secrets.push(s.room);
-    events.push({ type: 'sfx', name: 'secret' }, { type: 'say', text: SAY.secret });
+    events.push({ type: 'sfx', name: 'secret' }, { type: 'say', text: s.secrets.length > 1 ? SAY.secretAgain : SAY.secret });
   } else if (here === '*') {
     s.done = true;
     events.push({ type: 'win' });
@@ -274,6 +275,7 @@ export function skipPuzzle(s: State): Event[] {
   const item = ROOMS[s.room].item;
   if (!item) {
     s.latched.push(s.room);
+    s.blocks = startingBlocks(s);
     return [{ type: 'sfx', name: 'open' }];
   }
   s.items.push(item);
