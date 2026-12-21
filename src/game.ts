@@ -48,6 +48,25 @@ export function newSave(): Save {
   return { ...START, items: [], fixed: [], latched: [], held: null, visited: [], secrets: [], lint: false, done: false };
 }
 
+/** Makes a stored save safe to load, even if it is partial or from an older room layout. */
+export function repair(stored: unknown): Save | null {
+  if (!stored || typeof stored !== 'object') return null;
+  const save = { ...newSave(), ...(stored as Partial<Save>) };
+  for (const list of ['items', 'fixed', 'latched', 'visited', 'secrets'] as const) {
+    if (!Array.isArray(save[list])) save[list] = [];
+  }
+  const tile = ROOMS[save.room]?.tiles[save.entry?.y]?.[save.entry?.x];
+  if (!tile || '#?O'.includes(tile)) {
+    save.room = START.room;
+    save.entry = { ...START.entry };
+  }
+  if (save.held) {
+    const blocks = (ROOMS[save.held.room]?.tiles.join('').split('O').length ?? 1) - 1;
+    if (!(save.held.index >= 0 && save.held.index < blocks)) save.held = null;
+  }
+  return save;
+}
+
 export function load(save: Save): State {
   const state: State = { ...structuredClone(save), pos: { ...save.entry }, facing: 'down', blocks: [], collapsed: [], glitches: [] };
   enterRoom(state, save.room, save.entry);

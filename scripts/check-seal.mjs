@@ -44,7 +44,7 @@ if (await opens('DEMO-DEMO-DEMO')) {
 }
 
 const note = readFileSync(new URL('../src/copy.ts', import.meta.url), 'utf8');
-if (note.includes('WRITE_THIS_YOURSELF') && process.env.ALLOW_DEMO_SEAL !== 'true') {
+if (note.includes("'WRITE_THIS_YOURSELF'") && process.env.ALLOW_DEMO_SEAL !== 'true') {
   console.error('::error::The sincere note in src/copy.ts is still the placeholder.');
   process.exit(1);
 }

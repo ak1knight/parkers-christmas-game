@@ -1,7 +1,7 @@
 import './style.css';
 import { sfx, setMuted } from './audio';
 import { BOOT, GRADE, HINTS, ITEMS, REDEEM_NOTE, SINCERE_NOTE, TITLE } from './copy';
-import { act, canSkip, load, move, newSave, resetRoom, skipPuzzle, STEP, tickGlitches, toSave, type Dir, type Event, type Point, type Save, type State } from './game';
+import { act, canSkip, load, move, newSave, repair, resetRoom, skipPuzzle, STEP, tickGlitches, toSave, type Dir, type Event, type Point, type Save, type State } from './game';
 import { burst, clearFx, drawParticles, shake, shakeOffset } from './fx';
 import { drawRoom, TILE } from './render';
 import { canvasOf, hero as heroSprite, ICONS } from './sprites';
@@ -51,8 +51,7 @@ const sayBox = $('#say');
 
 function readSave(): Save | null {
   try {
-    const save = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Save | null;
-    return save && ROOMS[save.room] && Array.isArray(save.items) && Array.isArray(save.fixed) ? save : null;
+    return repair(JSON.parse(localStorage.getItem(STORE) ?? 'null'));
   } catch {
     return null;
   }
@@ -116,6 +115,7 @@ function action() {
 
 function say(text: string) {
   sayBox.textContent = text;
+  sayBox.classList.toggle('top', state.pos.y > 5);
   sayBox.hidden = false;
   clearTimeout(sayTimer);
   sayTimer = window.setTimeout(() => { sayBox.hidden = true; }, 2500 + text.length * 40);
@@ -227,7 +227,7 @@ async function ending() {
       ? `<p class="small">Your reward</p><output id="gift"></output><button id="copy">Copy code</button><p>${REDEEM_NOTE}</p>
          <div class="note">${SINCERE_NOTE.map((line) => `<p>${line}</p>`).join('')}</div>`
       : canUnseal
-        ? `<form id="unlock"><label for="code">Enter the code on your card</label><input id="code" autocomplete="off" autocapitalize="characters"><button>Unlock</button></form><p class="error">${error}</p>`
+        ? `<form id="unlock"><label for="code">Enter the code on your card</label><input id="code" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters"><button>Unlock</button></form><p class="error">${error}</p>`
         : '<p>This browser cannot open the gift. Open the link from your card over https.</p>';
     modal(`<h2>${TITLE.name}</h2><p>${grade}</p>${reward}<button id="again" class="quiet">Back to the game</button>`);
     const output = overlay.querySelector('#gift');
@@ -254,6 +254,12 @@ function title() {
   $('#start').onclick = () => { sfx('open'); close(); if (state.done) void ending(); };
   const erase = overlay.querySelector<HTMLButtonElement>('#erase');
   if (erase) erase.onclick = () => {
+    if (!erase.dataset.armed) {
+      erase.dataset.armed = 'yes';
+      erase.textContent = 'Really erase? Tap again';
+      return;
+    }
+    sfx('open');
     state = load(newSave());
     from = { ...state.pos };
     writeSave();
@@ -271,7 +277,7 @@ const keyName = (key: string) => (key.length === 1 ? key.toLowerCase() : key);
 function press(dir: Dir) {
   if (!playing) return;
   held = [dir, ...held.filter((d) => d !== dir)];
-  if (performance.now() - movedAt >= STEP_MS) step(dir);
+  if (!slide && performance.now() - movedAt >= STEP_MS) step(dir);
   else queued = dir;
 }
 const release = (dir: Dir) => { held = held.filter((d) => d !== dir); };
@@ -290,12 +296,32 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { const dir = KEYS[keyName(e.key)]; if (dir) release(dir); });
 addEventListener('blur', () => { held = []; });
 
-for (const button of app.querySelectorAll<HTMLButtonElement>('[data-dir]')) {
-  const dir = button.dataset.dir as Dir;
-  button.addEventListener('pointerdown', (e) => { e.preventDefault(); press(dir); });
-  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(end, () => release(dir));
-  button.addEventListener('contextmenu', (e) => e.preventDefault());
+const dpad = $('#dpad');
+let thumb: number | undefined;
+let thumbDir: Dir | undefined;
+const under = (e: PointerEvent) =>
+  document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-dir]')?.dataset.dir as Dir | undefined;
+function point(dir: Dir | undefined) {
+  if (dir === thumbDir) return;
+  if (thumbDir) release(thumbDir);
+  thumbDir = dir;
+  if (dir) press(dir);
 }
+dpad.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  thumb = e.pointerId;
+  dpad.setPointerCapture(e.pointerId);
+  point(under(e));
+});
+dpad.addEventListener('pointermove', (e) => { if (e.pointerId === thumb) point(under(e)); });
+for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+  dpad.addEventListener(end, (e) => {
+    if (e.pointerId !== thumb) return;
+    point(undefined);
+    thumb = undefined;
+  });
+}
+dpad.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function reset() {
   if (!playing) return;
@@ -305,7 +331,10 @@ function reset() {
 
 // Buttons drop focus after a click so Space keeps meaning "act".
 app.addEventListener('click', (e) => { if (playing) (e.target as HTMLElement).closest('button')?.blur(); });
-$('#a').onclick = () => { if (playing && !slide) action(); };
+const pressA = () => { if (playing && !slide) action(); };
+$('#a').addEventListener('pointerdown', (e) => { e.preventDefault(); pressA(); });
+// A click with no pointer behind it is a keyboard or screen reader.
+$('#a').onclick = (e) => { if (e.detail === 0) pressA(); };
 $('#reset').onclick = reset;
 $('#hint').onclick = () => { if (playing) hotline(); };
 $('#mute').onclick = () => {

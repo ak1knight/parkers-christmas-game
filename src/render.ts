@@ -1,5 +1,5 @@
 // The inside of a cartridge: circuit-board floors, microchip walls, and lodgers.
-import { COLS, ROWS } from './rooms';
+import { COLS, ROOMS, ROWS } from './rooms';
 import { shutterOpen, tileAt, type Point, type State } from './game';
 import { hero as heroSprite, HERO_H, HERO_W, ICONS, INK, oval, PROPS, rect } from './sprites';
 
@@ -177,7 +177,7 @@ function drawThing(ctx: CanvasRenderingContext2D, s: State, x: number, y: number
         rect(ctx, '#ffffff', Math.round(px + 15 + Math.cos(a) * 19), Math.round(py + 13 + Math.sin(a) * 19), 3, 3);
       }
     }
-    const icon = t === 'X' ? PROPS.secret : t === 'L' ? ICONS.lint : ICONS[itemHere(s)];
+    const icon = t === 'X' ? PROPS.secret : t === 'L' ? ICONS.lint : ICONS[ROOMS[s.room].item!];
     ctx.drawImage(icon, px, py - 5 + bob);
   } else if (t === '*') {
     shadow();
@@ -186,9 +186,6 @@ function drawThing(ctx: CanvasRenderingContext2D, s: State, x: number, y: number
     for (let i = 0; i < 4; i++) rect(ctx, colors[(i + Math.floor(time / 250)) % 4], px + 1 + i * 6, py + 1, 6, 17);
   }
 }
-
-const itemHere = (s: State) => ROOM_ITEMS[s.room];
-const ROOM_ITEMS: Record<string, 'puff' | 'jiggle' | 'cart' | 'reset'> = { '0,2': 'puff', '0,0': 'jiggle', '2,2': 'cart', '1,2': 'reset' };
 
 function drawGlitch(ctx: CanvasRenderingContext2D, x: number, y: number, time: number) {
   const px = x * TILE;

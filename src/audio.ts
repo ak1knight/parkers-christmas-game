@@ -44,7 +44,7 @@ export function sfx(name: Sound) {
   if (muted) return;
   try {
     context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume();
+    if (context.state !== 'running') void context.resume();
     patterns[name]();
   } catch {
     // Audio is optional.

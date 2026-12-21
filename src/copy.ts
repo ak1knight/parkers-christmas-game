@@ -58,7 +58,6 @@ export const HINTS = {
   bin: 'Bargain Bin: cross one cracked floor, push the block on its plate, HOLD RESET on it. Then do the other.',
   boss: 'East of the Bargain Bin, then north. Bring everything.',
   bossRoom: 'Bottom to top: Puff, Jiggle, Cartridge, then push the block on its plate and HOLD RESET.',
-  paid: 'You already knew that, didn’t you.',
   pushing: 'Push the blocks out of the way. You can only push, never pull. RESET starts the room over.',
   vault: 'Get both blocks onto both plates to open the north door. RESET if you wedge one.',
 };

@@ -12,10 +12,10 @@ npm run build
 ## Before giving it
 
 1. Write your own words over `WRITE_THIS_YOURSELF` in `src/copy.ts`, and adjust the lines marked `IN-JOKE`.
-2. Seal the real gift code. Never commit it in plain text:
-   `UNLOCK_CODE=<12+ letters or digits> GIFT_CODE=<gift-card-code> node scripts/seal.mjs`
-3. Push to GitHub with Pages set to "GitHub Actions". The deploy refuses to run while the demo code or the placeholder note is still there.
-4. Point the card's QR code at `https://<site>/#code=<unlock-code>`.
+2. Seal the real gift code: `node scripts/seal.mjs`. It asks for the code without showing it and prints a random unlock code and the QR link. Make the QR image with an offline tool, since the link opens the gift.
+3. Delete the demo override, then push: `gh variable delete ALLOW_DEMO_SEAL`. From then on the deploy refuses to run while the demo code or the placeholder note is still there.
+
+The repo is public, so your note in `src/copy.ts` can be read by anyone who looks.
 
 The committed demo unlock code is `DEMO-DEMO-DEMO`.
 

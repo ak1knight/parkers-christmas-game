@@ -1,6 +1,6 @@
 // Plays the whole game through the real rules, and checks every lock holds until it should open.
 // Run with `npm test`.
-import { act, load, move, newSave, resetRoom, tickGlitches, tileAt, type Dir, type State } from '../src/game';
+import { act, canSkip, load, move, newSave, repair, skipPuzzle, resetRoom, tickGlitches, tileAt, type Dir, type State } from '../src/game';
 import { ROOMS } from '../src/rooms';
 import { LOCKED } from '../src/copy';
 
@@ -189,6 +189,16 @@ use('right');
 go('3,2', 9, 5);
 go('0,2', 14, 9);
 check(s.secrets.length === 2 && s.lint, 'both secrets and the lint can be collected');
+
+// Damaged saves and the hint-line skip.
+const mended = load(repair({ room: '3,1', entry: { x: 8, y: 2 }, items: null, held: { room: '3,1', index: 9, x: 1, y: 1 } })!);
+check(mended.room === '1,1' && mended.held === null && mended.items.length === 0, 'a damaged save is repaired, not crashed');
+check(repair(null) === null, 'no save means a new game');
+for (const [id, got] of [['0,0', 'jiggle'], ['2,2', 'cart'], ['3,1', '']] as const) {
+  const t = load({ ...newSave(), room: id, entry: { x: 14, y: 1 } });
+  skipPuzzle(t);
+  check(!canSkip(t) && (got ? t.items.includes(got) : t.latched.includes(id)), `${ROOMS[id].name} can be skipped`);
+}
 
 // Glitches stay on their patrol and never sit on a doorway.
 for (const [id, room] of Object.entries(ROOMS)) {

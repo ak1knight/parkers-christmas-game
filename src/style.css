@@ -106,3 +106,13 @@ nav button { font-size: 13px; }
   #pad { display: flex; }
   .keys { display: none; }
 }
+
+#say.top { top: 6px; bottom: auto; }
+#dpad { touch-action: none; }
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  #app { width: min(calc(100vw - 380px), calc((100dvh - 100px) * 16 / 11 + 16px)); padding: 4px; }
+  #pad { position: fixed; left: 8px; right: 8px; bottom: 16px; margin: 0; align-items: flex-end; pointer-events: none; }
+  #dpad, #a { pointer-events: auto; }
+  nav { margin-top: 6px; }
+}

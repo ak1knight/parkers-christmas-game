@@ -1,17 +1,31 @@
-// Usage: UNLOCK_CODE=<unlock-code> GIFT_CODE=<gift-card-code> node scripts/seal.mjs
-//    or: node scripts/seal.mjs <unlock-code> <gift-card-code>   (lands in shell history; prefer the env vars)
+// Usage: node scripts/seal.mjs
+// Asks for the gift card code without echoing it, and invents a random unlock code.
+// UNLOCK_CODE and GIFT_CODE environment variables override both.
 // Encrypts the real gift card code with the unlock code and writes src/sealed.ts.
 // Only someone holding the unlock code (the physical card / QR) can read the gift card code.
 import { writeFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
+import { createInterface } from 'node:readline';
 
-const [argUnlock, argGift] = process.argv.slice(2);
-const unlock = process.env.UNLOCK_CODE ?? argUnlock;
-const gift = process.env.GIFT_CODE ?? argGift;
-if (!unlock || !gift) {
-  console.error('Usage: UNLOCK_CODE=<unlock-code> GIFT_CODE=<gift-card-code> node scripts/seal.mjs');
+function askHidden(question) {
+  return new Promise((done) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    process.stdout.write(question);
+    rl._writeToOutput = () => {};
+    rl.question('', (answer) => {
+      rl.close();
+      process.stdout.write('\n');
+      done(answer.trim());
+    });
+  });
+}
+
+const gift = process.env.GIFT_CODE ?? (await askHidden('Gift card code (hidden as you type): '));
+if (!gift) {
+  console.error('No gift card code given.');
   process.exit(1);
 }
+const unlock = process.env.UNLOCK_CODE ?? suggest();
 
 const normalize = (code) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
 // The sealed blob is public, so the unlock code is the only thing standing between the internet and the gift card.
@@ -49,4 +63,5 @@ export const sealed = {
   data: '${b64(new Uint8Array(data))}',
 };
 `);
-console.log(`Sealed. Unlock code (normalized): ${normalize(unlock)}`);
+console.log(`Sealed. Unlock code: ${unlock}`);
+console.log(`QR link: https://ak1knight.github.io/parkers-christmas-game/#code=${normalize(unlock)}`);
