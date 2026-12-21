@@ -1,0 +1,108 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: #0d0b14;
+  color: #f4efe0;
+  font: 16px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+#app {
+  width: min(100%, 768px, calc((100dvh - 170px) * 16 / 11 + 16px));
+  min-width: 320px;
+  margin: 0 auto;
+  padding: 8px;
+}
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+#map { display: grid; grid-template-columns: repeat(4, 12px); gap: 2px; }
+#map i { height: 9px; background: #2b2540; }
+#map i.seen { background: #7766ad; }
+#map i.here { background: #f2c14e; }
+
+#screen { position: relative; border: 2px solid #5a4b8a; }
+canvas { display: block; width: 100%; aspect-ratio: 16 / 11; image-rendering: pixelated; }
+canvas.blink { animation: blink 3.2s steps(1) infinite; }
+@keyframes blink { 0%, 92% { filter: none; } 93%, 96% { filter: brightness(0.45); } }
+
+#say {
+  position: absolute;
+  left: 6px; right: 6px; bottom: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  background: #15111f;
+  border: 2px solid #f4efe0;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* Cards cover the whole window so long ones fit on a phone. */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  overflow-y: auto;
+  padding: 16px;
+  background: rgb(13 11 20 / 85%);
+}
+.card {
+  width: min(100%, 460px);
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  background: #1c1830;
+  border: 4px double #f4efe0;
+}
+.card h1 { margin: 0 0 8px; font-size: 34px; color: #f2c14e; letter-spacing: 3px; }
+.card h2 { margin: 4px 0; font-size: 20px; color: #f2c14e; }
+.big { margin: 0; }
+.big img { width: 96px; height: 96px; image-rendering: pixelated; }
+.mascot { width: 108px; height: 120px; image-rendering: pixelated; }
+#items { display: flex; gap: 4px; align-items: center; min-height: 28px; }
+#items img { width: 28px; height: 28px; image-rendering: pixelated; }
+/* Old-television scanlines. */
+#screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 14%) 2px 3px); }
+#say { z-index: 1; }
+.small { font-size: 13px; opacity: 0.75; }
+.error { color: #ff8a8f; min-height: 1.4em; }
+.boot { text-align: left; min-height: 220px; color: #7fe0a3; }
+.note { margin-top: 16px; padding-top: 8px; border-top: 2px dashed #5a4b8a; text-align: left; }
+
+button, input { font: inherit; }
+button {
+  padding: 8px 12px;
+  color: #15111f;
+  background: #f2c14e;
+  border: 0;
+  box-shadow: 0 3px 0 #9a7320;
+  cursor: pointer;
+}
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a7320; }
+button:focus-visible, input:focus-visible { outline: 3px solid #6aa0ff; outline-offset: 2px; }
+.card button { margin: 6px 4px 0; }
+.card button.quiet { background: #5a4b8a; color: #f4efe0; box-shadow: 0 3px 0 #3d3263; }
+input { display: block; width: 100%; margin: 8px 0; padding: 8px; text-align: center; background: #0d0b14; color: inherit; border: 2px solid #5a4b8a; }
+output { display: block; margin: 6px 0; padding: 12px; font-size: 22px; background: #0d0b14; border: 2px solid #f2c14e; overflow-wrap: anywhere; user-select: all; }
+
+nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+nav button { font-size: 13px; }
+
+#pad { display: none; justify-content: space-between; align-items: center; margin-top: 14px; padding: 0 8px; }
+#pad button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); }
+#dpad [data-dir='up'] { grid-area: 1 / 2; }
+#dpad [data-dir='left'] { grid-area: 2 / 1; }
+#dpad [data-dir='right'] { grid-area: 2 / 3; }
+#dpad [data-dir='down'] { grid-area: 3 / 2; }
+#a { width: 88px; height: 88px; border-radius: 50%; font-size: 28px; background: #e4484f; box-shadow: 0 4px 0 #8c252a; }
+.keys { text-align: center; font-size: 12px; opacity: 0.6; }
+
+@media (pointer: coarse), (max-width: 600px) {
+  #app { width: min(100%, 560px); }
+  #pad { display: flex; }
+  .keys { display: none; }
+}
