@@ -25,6 +25,8 @@ export interface Save {
   secrets: string[];
   lint: boolean;
   done: boolean;
+  /** Blown clean once; the ending need not ask again. */
+  booted: boolean;
 }
 
 export interface State extends Save {
@@ -45,7 +47,7 @@ export type Event =
 const START = { room: '1,1', entry: { x: 7, y: 5 } };
 
 export function newSave(): Save {
-  return { ...START, items: [], fixed: [], latched: [], held: null, visited: [], secrets: [], lint: false, done: false };
+  return { ...START, items: [], fixed: [], latched: [], held: null, visited: [], secrets: [], lint: false, done: false, booted: false };
 }
 
 /** Makes a stored save safe to load, even if it is partial or from an older room layout. */
@@ -74,8 +76,8 @@ export function load(save: Save): State {
 }
 
 export function toSave(s: State): Save {
-  const { room, entry, items, fixed, latched, held, visited, secrets, lint, done } = s;
-  return { room, entry, items, fixed, latched, held, visited, secrets, lint, done };
+  const { room, entry, items, fixed, latched, held, visited, secrets, lint, done, booted } = s;
+  return { room, entry, items, fixed, latched, held, visited, secrets, lint, done, booted };
 }
 
 const key = (room: string, x: number, y: number) => `${room}:${x},${y}`;

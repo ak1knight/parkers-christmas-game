@@ -9,6 +9,10 @@ npm test        # a script plays the whole game and checks every lock
 npm run build
 ```
 
+## The finale
+
+Parker has to blow into the phone to boot the cartridge; holding A works as a fallback. Open `https://ak1knight.github.io/parkers-christmas-game/?mictest` to try the microphone on a real phone, and adjust the numbers in `src/meter.ts` if it is too easy or too hard.
+
 ## Before giving it
 
 1. Write your own words over `WRITE_THIS_YOURSELF` in `src/copy.ts`, and adjust the lines marked `IN-JOKE`.

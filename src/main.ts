@@ -1,6 +1,7 @@
 import './style.css';
 import { sfx, setMuted } from './audio';
-import { BOOT, GRADE, HINTS, ITEMS, REDEEM_NOTE, SINCERE_NOTE, TITLE } from './copy';
+import { blowFinale } from './blow';
+import { BLOW, BOOT, GRADE, HINTS, ITEMS, REDEEM_NOTE, SINCERE_NOTE, TITLE } from './copy';
 import { act, canSkip, load, move, newSave, repair, resetRoom, skipPuzzle, STEP, tickGlitches, toSave, type Dir, type Event, type Point, type Save, type State } from './game';
 import { burst, clearFx, drawParticles, shake, shakeOffset } from './fx';
 import { drawRoom, TILE } from './render';
@@ -211,6 +212,12 @@ function hotline() {
 
 async function ending() {
   const grade = state.secrets.length >= 2 ? GRADE.owned : GRADE.rental;
+  if (!state.booted) {
+    modal('');
+    await blowFinale(overlay.querySelector<HTMLElement>('.card')!);
+    state.booted = true;
+    writeSave();
+  }
   modal(`<div id="boot" class="boot"></div>`);
   for (const line of BOOT) {
     const p = document.createElement('p');
@@ -389,6 +396,15 @@ function loop(now: number) {
   requestAnimationFrame(loop);
 }
 
+/** ?mictest tries the finale's microphone on a real phone without playing or unlocking anything. */
+async function micTest() {
+  modal('');
+  await blowFinale(overlay.querySelector<HTMLElement>('.card')!, true);
+  modal(`<h2>${BLOW.done}</h2><p>${BLOW.tested}</p><button id="ok">Play the game</button>`);
+  $('#ok').onclick = () => { history.replaceState(null, '', location.pathname + location.hash); title(); };
+}
+
 hud();
-title();
+if (new URLSearchParams(location.search).has('mictest')) void micTest();
+else title();
 requestAnimationFrame(loop);

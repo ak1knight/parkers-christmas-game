@@ -3,6 +3,7 @@
 import { act, canSkip, load, move, newSave, platesCovered, repair, skipPuzzle, resetRoom, tickGlitches, tileAt, type Dir, type State } from '../src/game';
 import { ROOMS } from '../src/rooms';
 import { LOCKED } from '../src/copy';
+import { blowStrength, COUNTS, fillMeter } from '../src/meter';
 
 const DIRS: Dir[] = ['up', 'down', 'left', 'right'];
 let s = load(newSave());
@@ -190,6 +191,20 @@ use('right');
 go('3,2', 9, 5);
 go('0,2', 14, 9);
 check(s.secrets.length === 2 && s.lint, 'both secrets and the lint can be collected');
+
+// The finale meter: breath fills it, chatter barely does, and it cannot get stuck.
+function breathe(strength: number, seconds: number, from = 0) {
+  let meter = from;
+  for (let t = 0; t < seconds; t += 0.05) meter = fillMeter(meter, strength, 0.05);
+  return meter;
+}
+const hard = blowStrength(0.25, 0.85, 0.01);
+const chatter = blowStrength(0.06, 0.45, 0.02);
+check(hard > 0.9 && breathe(hard, 2.5) === 1, 'a couple of seconds of hard blowing boots it');
+check(chatter < COUNTS && breathe(chatter, 30) === 0, 'room chatter does not boot it');
+check(breathe(0, 30, 0.5) >= 1 / 3, 'a stage reached is kept while you catch your breath');
+check(breathe(0.6, 6) === 1, 'holding A always gets there');
+check(repair({})!.booted === false, 'an old save still asks for the first blow');
 
 // Damaged saves and the hint-line skip.
 const mended = load(repair({ room: '3,1', entry: { x: 8, y: 2 }, items: null, held: { room: '3,1', index: 9, x: 1, y: 1 } })!);

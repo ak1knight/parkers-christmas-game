@@ -71,6 +71,22 @@ export const TITLE = {
   restart: 'Erase save file',
 };
 
+export const BLOW = {
+  heading: 'CONTACTS: DUSTY',
+  start: 'The cartridge will not boot. The manual says never to blow on it.',
+  button: 'Blow on it (uses the microphone)',
+  asking: 'Say yes to the microphone. The manual cannot stop you now.',
+  listening: 'BLOW. Into the phone. Yes, really.',
+  sigh: 'That was a sigh. Put your back into it.',
+  stages: ['Dust is moving. The colours are very wrong.', 'The music is back. Half of it. Keep going!'],
+  holding: 'Holding A. Coward.',
+  hold: 'Hold A instead (coward)',
+  noMic: 'No microphone. Fine. Hold A like a person with no lungs.',
+  done: 'IT BOOTS.',
+  privacy: 'Nothing is recorded or sent anywhere.',
+  tested: 'Microphone works. Nothing unlocked, nice try.',
+};
+
 export const BOOT = ['CHECKING CARTRIDGE…', 'DUST: REMOVED', 'CONTACTS: VIOLENTLY ALIGNED', 'LAWN BOWLING: STILL BAD', 'SAVE FILE: HELD', 'IT WORKS. IT ACTUALLY WORKS.'];
 
 export const GRADE = {
