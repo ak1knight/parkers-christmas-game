@@ -19,11 +19,11 @@ An original tune in `src/tune.ts`, written as note names, one bar per line. Each
 
 ## Before giving it
 
-1. Write your own words over `WRITE_THIS_YOURSELF` in `src/copy.ts`, and adjust the lines marked `IN-JOKE`.
-2. Seal the real gift code: `node scripts/seal.mjs`. It asks for the code without showing it and prints a random unlock code and the QR link. Make the QR image with an offline tool, since the link opens the gift.
-3. Delete the demo override, then push: `gh variable delete ALLOW_DEMO_SEAL`. From then on the deploy refuses to run while the demo code or the placeholder note is still there.
+1. Write your note in `note.txt` and adjust the lines marked `IN-JOKE` in `src/copy.ts`. Git ignores `note.txt`, so keep your own copy.
+2. Run `node scripts/seal.mjs`. It seals the note with the real gift code, which it asks for without showing, and prints a random unlock code and the QR link. Make the QR image with an offline tool, since the link opens the gift.
+3. Delete the demo override, then commit `src/sealed.ts` and push: `gh variable delete ALLOW_DEMO_SEAL`. From then on the deploy refuses to run while the demo code is still there.
 
-The repo is public, so your note in `src/copy.ts` can be read by anyone who looks.
+The repo is public: the note and gift code are only readable with the unlock code, but everything in `src/copy.ts` is readable by anyone. To change the note after printing the card, reseal with the same code: `UNLOCK_CODE=... node scripts/seal.mjs`.
 
 The committed demo unlock code is `DEMO-DEMO-DEMO`.
 

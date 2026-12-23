@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .claude/
+# Private until sealed.
+note.txt

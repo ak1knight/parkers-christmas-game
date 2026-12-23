@@ -71,6 +71,7 @@ canvas.blink { animation: blink 3.2s steps(1) infinite; }
 .small { font-size: 13px; opacity: 0.75; }
 .error { color: #ff8a8f; min-height: 1.4em; }
 .boot { text-align: left; min-height: 220px; color: #7fe0a3; }
+.note p { white-space: pre-line; }
 .note { margin-top: 16px; padding-top: 8px; border-top: 2px dashed #5a4b8a; text-align: left; }
 
 button, input { font: inherit; }

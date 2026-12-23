@@ -32,7 +32,7 @@ async function opens(code) {
 if (await opens('DEMO-DEMO-DEMO')) {
   const allowed = process.env.ALLOW_DEMO_SEAL === 'true';
   const message = 'src/sealed.ts is still the public demo seal: DEMO-DEMO-DEMO unlocks the ending and the reward is a fake code. '
-    + 'Run `UNLOCK_CODE=... GIFT_CODE=... node scripts/seal.mjs` and commit src/sealed.ts.';
+    + 'Write note.txt, run `node scripts/seal.mjs` and commit src/sealed.ts.';
   if (allowed) {
     console.warn(`::warning::${message} (allowed by ALLOW_DEMO_SEAL)`);
   } else {
@@ -41,10 +41,4 @@ if (await opens('DEMO-DEMO-DEMO')) {
   }
 } else {
   console.log('Seal check passed: the demo unlock code does not open this seal.');
-}
-
-const note = readFileSync(new URL('../src/copy.ts', import.meta.url), 'utf8');
-if (note.includes("'WRITE_THIS_YOURSELF'") && process.env.ALLOW_DEMO_SEAL !== 'true') {
-  console.error('::error::The sincere note in src/copy.ts is still the placeholder.');
-  process.exit(1);
 }

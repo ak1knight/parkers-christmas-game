@@ -96,13 +96,7 @@ export const GRADE = {
   owned: 'OWNED. Every secret found. This one is yours forever.',
 };
 
-// Replace WRITE_THIS_YOURSELF with your own words. The deploy refuses to run until you do.
-export const SINCERE_NOTE = [
-  'Okay, jokes off for ten seconds.',
-  'WRITE_THIS_YOURSELF',
-  'Merry Christmas, Parker.',
-  '— Alex',
-];
+// The sincere note is not here: it goes in note.txt and is sealed with the gift code.
 
 // TODO(Alex): say how this particular gift is redeemed.
 export const REDEEM_NOTE = 'That is your present. If the code gives you any trouble, text Alex. Do not blow on it.';

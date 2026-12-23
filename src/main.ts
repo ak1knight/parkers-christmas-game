@@ -2,7 +2,7 @@ import './style.css';
 import { sfx, setSoundMode, type SoundMode } from './audio';
 import { startMusic, stopMusic } from './music';
 import { blowFinale } from './blow';
-import { BLOW, BOOT, GRADE, HINTS, ITEMS, REDEEM_NOTE, SINCERE_NOTE, TITLE } from './copy';
+import { BLOW, BOOT, GRADE, HINTS, ITEMS, REDEEM_NOTE, TITLE } from './copy';
 import { act, canSkip, load, move, newSave, repair, resetRoom, skipPuzzle, STEP, tickGlitches, toSave, type Dir, type Event, type Point, type Save, type State } from './game';
 import { burst, clearFx, drawParticles, shake, shakeOffset } from './fx';
 import { drawRoom, TILE } from './render';
@@ -251,24 +251,30 @@ async function ending() {
   }
   sfx('item');
   const fromCard = new URLSearchParams(location.hash.slice(1)).get('code') ?? '';
-  let gift = await unseal(fromCard);
+  let opened = await unseal(fromCard);
   const render = (error = '') => {
-    const reward = gift
+    const reward = opened
       ? `<p class="small">Your reward</p><output id="gift"></output><button id="copy">Copy code</button><p>${REDEEM_NOTE}</p>
-         <div class="note">${SINCERE_NOTE.map((line) => `<p>${line}</p>`).join('')}</div>`
+         <div class="note"></div>`
       : canUnseal
         ? `<form id="unlock"><label for="code">Enter the code on your card</label><input id="code" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters"><button>Unlock</button></form><p class="error">${error}</p>`
         : '<p>This browser cannot open the gift. Open the link from your card over https.</p>';
     modal(`<h2>${TITLE.name}</h2><p>${grade}</p>${reward}<button id="again" class="quiet">Back to the game</button>`);
     const output = overlay.querySelector('#gift');
-    if (output && gift) output.textContent = gift;
+    if (output && opened) output.textContent = opened.gift;
+    // Set as text, so a "<3" in the note stays a heart.
+    for (const paragraph of opened?.note ?? []) {
+      const p = document.createElement('p');
+      p.textContent = paragraph;
+      overlay.querySelector('.note')?.append(p);
+    }
     const copy = overlay.querySelector<HTMLButtonElement>('#copy');
-    if (copy) copy.onclick = () => void navigator.clipboard?.writeText(gift!).then(() => { copy.textContent = 'Copied'; });
+    if (copy) copy.onclick = () => void navigator.clipboard?.writeText(opened!.gift).then(() => { copy.textContent = 'Copied'; });
     const form = overlay.querySelector<HTMLFormElement>('#unlock');
     if (form) form.onsubmit = async (event) => {
       event.preventDefault();
-      gift = await unseal(form.querySelector('input')!.value);
-      render(gift ? '' : 'That code does not fit. Try blowing on the card.');
+      opened = await unseal(form.querySelector('input')!.value);
+      render(opened ? '' : 'That code does not fit. Try blowing on the card.');
     };
     // Leaving from the last tile: the start button stays there to press again.
     $('#again').onclick = () => { close(); };

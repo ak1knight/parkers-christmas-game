@@ -8,8 +8,10 @@ function bytes(text: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 }
 
-/** Returns the gift card code when the unlock code is right, otherwise null. */
-export async function unseal(code: string): Promise<string | null> {
+export interface Gift { gift: string; note: string[] }
+
+/** Returns the gift card code and the note when the unlock code is right, otherwise null. */
+export async function unseal(code: string): Promise<Gift | null> {
   const normalized = normalizeCode(code);
   if (!normalized || !globalThis.crypto?.subtle) return null;
   try {
@@ -19,7 +21,7 @@ export async function unseal(code: string): Promise<string | null> {
       material, { name: 'AES-GCM', length: 256 }, false, ['decrypt'],
     );
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(sealed.iv) }, key, bytes(sealed.data));
-    return new TextDecoder().decode(plain);
+    return JSON.parse(new TextDecoder().decode(plain)) as Gift;
   } catch {
     return null;
   }
