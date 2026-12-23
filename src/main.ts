@@ -1,5 +1,6 @@
 import './style.css';
-import { sfx, setMuted } from './audio';
+import { sfx, setSoundMode, type SoundMode } from './audio';
+import { startMusic, stopMusic } from './music';
 import { blowFinale } from './blow';
 import { BLOW, BOOT, GRADE, HINTS, ITEMS, REDEEM_NOTE, SINCERE_NOTE, TITLE } from './copy';
 import { act, canSkip, load, move, newSave, repair, resetRoom, skipPuzzle, STEP, tickGlitches, toSave, type Dir, type Event, type Point, type Save, type State } from './game';
@@ -20,15 +21,17 @@ app.innerHTML = `
     <div id="items" aria-label="Power-ups"></div>
     <div id="map" aria-label="Map"></div>
   </header>
-  <div id="screen">
-    <canvas width="${COLS * TILE}" height="${ROWS * TILE}" aria-label="Game screen"></canvas>
-    <p id="say" role="status" hidden></p>
-    <div id="overlay" hidden></div>
+  <div id="stage">
+    <div id="screen">
+      <canvas width="${COLS * TILE}" height="${ROWS * TILE}" aria-label="Game screen"></canvas>
+      <div id="overlay" hidden></div>
+    </div>
+    <div id="sayslot"><p id="say" role="status" title="Tap to close" hidden></p></div>
   </div>
   <nav>
     <button id="hint">Hint line $1.99/min</button>
     <button id="reset">Reset (R)</button>
-    <button id="mute" aria-pressed="false">Sound on</button>
+    <button id="mute"></button>
   </nav>
   <div id="pad">
     <div id="dpad">
@@ -122,6 +125,23 @@ function say(text: string) {
   sayTimer = window.setTimeout(() => { sayBox.hidden = true; }, 2500 + text.length * 40);
 }
 
+sayBox.onclick = () => { sayBox.hidden = true; };
+
+/** The soundtrack repairs itself as power-ups are found. */
+const music = () => startMusic(() => ({ layers: state.items.length, booted: state.booted }));
+
+const SOUND_LABELS: Record<SoundMode, string> = { all: 'Sound on', effects: 'Music off', off: 'Sound off' };
+const SOUND_STORE = 'blow-on-it-sound';
+let sound: SoundMode = 'all';
+try {
+  const stored = localStorage.getItem(SOUND_STORE);
+  if (stored === 'effects' || stored === 'off') sound = stored;
+} catch { /* private mode */ }
+function showSound() {
+  setSoundMode(sound);
+  $('#mute').textContent = SOUND_LABELS[sound];
+}
+
 function hud() {
   $('#room').textContent = ROOMS[state.room].name;
   $('#items').innerHTML = [...state.items, ...(state.lint ? ['lint' as const] : [])].map(iconImg).join('') || 'no power-ups';
@@ -186,7 +206,7 @@ function hintText() {
   if (state.room === '3,1' && !state.latched.includes('3,1')) return HINTS.vault;
   if ((state.room === '0,0' && !has('jiggle')) || (state.room === '2,2' && !has('cart'))) return HINTS.pushing;
   if (!has('puff')) return HINTS.puff;
-  if (!has('jiggle')) return HINTS.attic;
+  if (!has('jiggle')) return fixedIn('1,0') ? HINTS.atticClear : HINTS.attic;
   if (!has('cart')) return fixedIn('1,1') && state.visited.includes('2,1') ? HINTS.cartridgeGet : HINTS.bridge;
   if (!has('reset')) return state.fixed.includes('1,1:3,8') ? HINTS.reset : HINTS.cartridge;
   return state.latched.includes('2,1') ? HINTS.boss : HINTS.bin;
@@ -213,11 +233,14 @@ function hotline() {
 async function ending() {
   const grade = state.secrets.length >= 2 ? GRADE.owned : GRADE.rental;
   if (!state.booted) {
+    // Silence, so the microphone only hears Parker.
+    stopMusic();
     modal('');
     await blowFinale(overlay.querySelector<HTMLElement>('.card')!);
     state.booted = true;
     writeSave();
   }
+  music();
   modal(`<div id="boot" class="boot"></div>`);
   for (const line of BOOT) {
     const p = document.createElement('p');
@@ -258,7 +281,7 @@ function title() {
   const resumable = saved && saved.visited.length > 0 && (saved.items.length > 0 || saved.visited.length > 1);
   modal(`<img class="mascot" src="${heroSprite('down', 0, false).toDataURL()}" alt=""><h1>${TITLE.name}</h1><p>${TITLE.tag}</p><button id="start">${resumable ? TITLE.resume : TITLE.start}</button>
     ${resumable ? `<button id="erase" class="quiet">${TITLE.restart}</button>` : ''}`);
-  $('#start').onclick = () => { sfx('open'); close(); if (state.done) void ending(); };
+  $('#start').onclick = () => { sfx('open'); music(); close(); if (state.done) void ending(); };
   const erase = overlay.querySelector<HTMLButtonElement>('#erase');
   if (erase) erase.onclick = () => {
     if (!erase.dataset.armed) {
@@ -267,6 +290,7 @@ function title() {
       return;
     }
     sfx('open');
+    music();
     state = load(newSave());
     from = { ...state.pos };
     writeSave();
@@ -345,11 +369,11 @@ $('#a').onclick = (e) => { if (e.detail === 0) pressA(); };
 $('#reset').onclick = reset;
 $('#hint').onclick = () => { if (playing) hotline(); };
 $('#mute').onclick = () => {
-  const on = $('#mute').getAttribute('aria-pressed') !== 'true';
-  $('#mute').setAttribute('aria-pressed', String(on));
-  $('#mute').textContent = on ? 'Sound off' : 'Sound on';
-  setMuted(on);
+  sound = sound === 'all' ? 'effects' : sound === 'effects' ? 'off' : 'all';
+  showSound();
+  try { localStorage.setItem(SOUND_STORE, sound); } catch { /* private mode */ }
 };
+showSound();
 
 setInterval(() => {
   if (!playing || slide || document.hidden) return;

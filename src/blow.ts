@@ -148,7 +148,7 @@ export function blowFinale(card: HTMLElement, tuning = false): Promise<void> {
   // Holding A on a keyboard counts too.
   const isA = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'z';
   const keyDown = (e: KeyboardEvent) => {
-    if (!isA(e) || (!listen.hidden && e.target === listen)) return;
+    if (e.repeat || !isA(e) || (!listen.hidden && e.target === listen)) return;
     offerHold();
     holdOn(e);
   };

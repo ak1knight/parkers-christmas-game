@@ -28,15 +28,16 @@ canvas { display: block; width: 100%; aspect-ratio: 16 / 11; image-rendering: pi
 canvas.blink { animation: blink 3.2s steps(1) infinite; }
 @keyframes blink { 0%, 92% { filter: none; } 93%, 96% { filter: brightness(0.45); } }
 
+#stage { position: relative; }
 #say {
   position: absolute;
   left: 6px; right: 6px; bottom: 6px;
+  cursor: pointer;
   margin: 0;
   padding: 8px 10px;
   background: #15111f;
   border: 2px solid #f4efe0;
   font-size: 14px;
-  pointer-events: none;
 }
 
 /* Cards cover the whole window so long ones fit on a phone. */
@@ -114,7 +115,14 @@ nav button { font-size: 13px; }
   #app { width: min(calc(100vw - 380px), calc((100dvh - 100px) * 16 / 11 + 16px)); padding: 4px; }
   #pad { position: fixed; left: 8px; right: 8px; bottom: 16px; margin: 0; align-items: flex-end; pointer-events: none; }
   #dpad, #a { pointer-events: auto; }
-  nav { margin-top: 6px; }
+  nav { margin-top: 6px; gap: 6px; }
+  nav button { font-size: 12px; padding: 6px 8px; }
+}
+
+/* On a tall phone there is room to read below the screen instead of over it. */
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 660px) {
+  #sayslot { height: 132px; padding-top: 8px; }
+  #say, #say.top { position: static; font-size: 13px; }
 }
 
 .cartridge { width: 200px; height: auto; max-width: 100%; margin: 4px auto; aspect-ratio: 200 / 170; }

@@ -13,6 +13,10 @@ npm run build
 
 Parker has to blow into the phone to boot the cartridge; holding A works as a fallback. Open `https://ak1knight.github.io/parkers-christmas-game/?mictest` to try the microphone on a real phone, and adjust the numbers in `src/meter.ts` if it is too easy or too hard.
 
+## The music
+
+An original tune in `src/tune.ts`, written as note names, one bar per line. Each power-up adds a part and fixes more wrong notes; blowing the cartridge clean plays it properly. The button under the screen cycles sound on, music off and all off.
+
 ## Before giving it
 
 1. Write your own words over `WRITE_THIS_YOURSELF` in `src/copy.ts`, and adjust the lines marked `IN-JOKE`.

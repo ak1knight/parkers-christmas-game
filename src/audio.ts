@@ -4,9 +4,18 @@ import type { Event } from './game';
 export type Sound = Extract<Event, { type: 'sfx' }>['name'];
 
 let context: AudioContext | undefined;
-let muted = false;
+export type SoundMode = 'all' | 'effects' | 'off';
+let mode: SoundMode = 'all';
 
-export function setMuted(value: boolean) { muted = value; }
+export const soundMode = () => mode;
+export function setSoundMode(value: SoundMode) { mode = value; }
+
+/** The one shared context, woken if the phone put it to sleep. */
+export function audioContext() {
+  context ??= new AudioContext();
+  if (context.state !== 'running') void context.resume();
+  return context;
+}
 
 function notes(freqs: number[], gap: number, length: number, type: OscillatorType = 'square', volume = 0.04) {
   const ctx = context!;
@@ -41,10 +50,9 @@ const patterns: Record<Sound, () => void> = {
 };
 
 export function sfx(name: Sound) {
-  if (muted) return;
+  if (mode === 'off') return;
   try {
-    context ??= new AudioContext();
-    if (context.state !== 'running') void context.resume();
+    audioContext();
     patterns[name]();
   } catch {
     // Audio is optional.

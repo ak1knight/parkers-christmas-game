@@ -176,7 +176,11 @@ export function move(s: State, dir: Dir): Event[] {
     s.blocks[block] = beyond;
     events.push({ type: 'sfx', name: 'push' });
     if (!wasOpen && platesCovered(s)) {
-      if (ROOMS[s.room].latch && !s.latched.includes(s.room)) s.latched.push(s.room);
+      if (ROOMS[s.room].latch && !s.latched.includes(s.room)) {
+        s.latched.push(s.room);
+        if (s.collapsed.length) events.push({ type: 'say', text: SAY.floorsHold });
+        s.collapsed = [];
+      }
       events.push({ type: 'sfx', name: 'open' });
     }
   } else if (!walkable(s, next.x, next.y)) {
@@ -184,7 +188,7 @@ export function move(s: State, dir: Dir): Event[] {
   }
 
   const leaving = s.pos;
-  if (ROOMS[s.room].tiles[leaving.y][leaving.x] === '%') s.collapsed.push(key(s.room, leaving.x, leaving.y));
+  if (ROOMS[s.room].tiles[leaving.y][leaving.x] === '%' && !s.latched.includes(s.room)) s.collapsed.push(key(s.room, leaving.x, leaving.y));
   s.pos = next;
   if (!events.length) events.push({ type: 'sfx', name: 'step' });
 
@@ -237,6 +241,10 @@ export function act(s: State): Event[] {
     if (!findAll(s, 'P').some((p) => same(p, front))) return say(SAY.nothingToSave);
     s.held = { room: s.room, index: block, x: front.x, y: front.y };
     return [{ type: 'sfx', name: 'hold' }, ...resetRoom(s), { type: 'say', text: SAY.held }];
+  }
+  if (tile === '*') {
+    s.done = true;
+    return [{ type: 'win' }];
   }
   if (tile === 'D') {
     if (!s.items.includes('puff')) return say(LOCKED.dust);

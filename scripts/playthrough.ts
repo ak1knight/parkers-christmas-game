@@ -3,6 +3,7 @@
 import { act, canSkip, load, move, newSave, platesCovered, repair, skipPuzzle, resetRoom, tickGlitches, tileAt, type Dir, type State } from '../src/game';
 import { ROOMS } from '../src/rooms';
 import { LOCKED } from '../src/copy';
+import { LOOP, notesAt } from '../src/tune';
 import { blowStrength, COUNTS, fillMeter } from '../src/meter';
 
 const DIRS: Dir[] = ['up', 'down', 'left', 'right'];
@@ -156,6 +157,10 @@ southBlock();
 use('right');
 northBlock();
 check(s.latched.includes('2,1'), 'both plates covered opens the bin for good');
+check(tileAt(s, 3, 3) === '%', 'winning the bin heals the floor');
+go('2,1', 3, 4);
+go('2,1', 3, 2);
+check(can('2,1', 3, 4), 'healed floors can be crossed both ways, so nobody is stranded');
 resetRoom(s);
 check(platesCovered(s), 'a solved room keeps its blocks on the plates');
 
@@ -178,6 +183,10 @@ const bossBlock = () => { go('3,0', 7, 3); push('left', 6); push('up', 1); push(
 bossBlock();
 check(!can('3,0', 13, 2), 'boss: the island still strands you with the shutter open');
 use('right');
+const atTv = structuredClone(s);
+atTv.pos = { x: 12, y: 2 };
+atTv.facing = 'right';
+check(act(atTv).some((e) => e.type === 'win'), 'pressing A on the TV starts the finale');
 go('3,0', 13, 2);
 check(s.done, 'THE GAME CAN BE FINISHED');
 
@@ -205,6 +214,16 @@ check(chatter < COUNTS && breathe(chatter, 30) === 0, 'room chatter does not boo
 check(breathe(0, 30, 0.5) >= 1 / 3, 'a stage reached is kept while you catch your breath');
 check(breathe(0.6, 6) === 1, 'holding A always gets there');
 check(repair({})!.booted === false, 'an old save still asks for the first blow');
+
+// The soundtrack: each power-up adds a part, and only a clean cartridge plays it right.
+const loop = (layers: number, booted: boolean) => Array.from({ length: LOOP }, (_, i) => notesAt(i, layers, booted)).flat();
+const parts = (layers: number, booted = false) => [...new Set(loop(layers, booted).map((n) => n.voice))].sort().join();
+const wrong = (layers: number) => loop(4, true).filter((n) => n.voice === 'lead').length
+  - loop(layers, false).filter((n) => n.voice === 'lead' && n.cents === 0).length;
+check(parts(0) === 'lead', 'a new game has one lonely voice');
+check([1, 2, 3, 4].every((n) => parts(n).split(',').length > parts(n - 1).split(',').length), 'every power-up adds a part');
+check(wrong(0) > wrong(2) && wrong(2) > wrong(4) && wrong(4) > 0, 'the tune gets less broken but stays dusty');
+check(loop(4, true).every((n) => n.cents === 0) && parts(4, true).includes('shine'), 'blowing it clean plays it properly');
 
 // Damaged saves and the hint-line skip.
 const mended = load(repair({ room: '3,1', entry: { x: 8, y: 2 }, items: null, held: { room: '3,1', index: 9, x: 1, y: 1 } })!);

@@ -29,6 +29,7 @@ export const SAY = {
   blank: 'The sign is blank. Budget cuts.',
   secret: 'SECRET FOUND. Your classmates will never believe you.',
   secretAgain: 'ANOTHER SECRET. You have become insufferable.',
+  floorsHold: 'The floor has given up arguing. It will hold now.',
   zapped: 'Static got you. Back to the door. Have you tried blowing on yourself?',
 };
 
@@ -52,6 +53,7 @@ export const SIGNS: Record<string, string> = {
 export const HINTS = {
   puff: 'Go west, then south. Something in the Lint Den is breathing.',
   attic: 'You can Puff now. The door north of the Title Screen is dusty. Puff the attic too.',
+  atticClear: 'The attic is clear. Try the room west of it, and bring your shoving arm.',
   bridge: 'You can Jiggle now. There is a crooked bridge east of the Title Screen.',
   cartridgeGet: 'Cross the Title Screen bridge, then head south from the Bargain Bin.',
   cartridge: 'Put your dreadful bowling game on the Title Screen switch.',
@@ -78,7 +80,7 @@ export const BLOW = {
   asking: 'Say yes to the microphone. The manual cannot stop you now.',
   listening: 'BLOW. Into the phone. Yes, really.',
   sigh: 'That was a sigh. Put your back into it.',
-  stages: ['Dust is moving. The colours are very wrong.', 'The music is back. Half of it. Keep going!'],
+  stages: ['Dust is moving. The colours are very wrong.', 'The colours are coming back. Nearly there. Keep going!'],
   holding: 'Holding A. Coward.',
   hold: 'Hold A instead (coward)',
   noMic: 'No microphone. Fine. Hold A like a person with no lungs.',
